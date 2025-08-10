@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ฟอร์มแบบสอบถามสุขภาพ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Kanit', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .input-focus:focus {
+            transform: translateY(-1px);
+            transition: all 0.3s ease;
+        }
+        .radio-custom {
+            position: relative;
+            cursor: pointer;
+        }
+        .radio-custom input[type="radio"] {
+            opacity: 0;
+            position: absolute;
+        }
+        .radio-custom .radio-checkmark {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #d1d5db;
+            border-radius: 50%;
+            display: inline-block;
+            position: relative;
+            margin-right: 12px;
+            transition: all 0.3s ease;
+        }
+        .radio-custom input[type="radio"]:checked + .radio-checkmark {
+            border-color: #10b981;
+            background-color: #10b981;
+        }
+        .radio-custom input[type="radio"]:checked + .radio-checkmark:after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .checkbox-custom {
+            position: relative;
+            cursor: pointer;
+        }
+        .checkbox-custom input[type="checkbox"] {
+            opacity: 0;
+            position: absolute;
+        }
+        .checkbox-custom .checkbox-checkmark {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #d1d5db;
+            border-radius: 6px;
+            display: inline-block;
+            position: relative;
+            margin-right: 12px;
+            transition: all 0.3s ease;
+        }
+        .checkbox-custom input[type="checkbox"]:checked + .checkbox-checkmark {
+            border-color: #10b981;
+            background-color: #10b981;
+        }
+        .checkbox-custom input[type="checkbox"]:checked + .checkbox-checkmark:after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+        }
+        .bmi-result {
+            animation: fadeInUp 0.5s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .error-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .pulse-green {
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes pulse-green {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                🏥 แบบสอบถามสุขภาพ
+            </h1>
+            <p class="text-xl text-green-100">ประเมินสุขภาพของคุณ พร้อมคำนวณ BMI</p>
+        </div>
+
+        <!-- Main Form -->
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-3xl p-8 md:p-12 card-shadow">
+                <form id="healthSurveyForm" class="space-y-8">
+                    
+                    <!-- อายุ -->
+                    <div class="space-y-3">
+                        <label for="age" class="block text-lg font-semibold text-gray-700">
+                            🎂 อายุ (ปี)
+                        </label>
+                        <input 
+                            type="number" 
+                            id="age" 
+                            name="age"
+                            class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-green-500 focus:ring-4 focus:ring-green-100 outline-none transition-all duration-300 input-focus text-lg"
+                            placeholder="กรุณากรอกอายุ"
+                            min="15"
+                            max="60"
+                        >
+                        <div id="ageError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                            🎂 อายุต้องอยู่ระหว่าง 15-60 ปี
+                        </div>
+                    </div>
+
+                    <!-- เพศ -->
+                    <div class="space-y-4">
+                        <label class="block text-lg font-semibold text-gray-700">
+                            👥 เพศ
+                        </label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <label class="radio-custom flex items-center p-4 border-2 border-gray-200 rounded-2xl hover:border-green-500 hover:bg-green-50 transition-all duration-300">
+                                <input type="radio" name="gender" value="ชาย">
+                                <span class="radio-checkmark"></span>
+                                <span class="text-lg">👨 ชาย</span>
+                            </label>
+                            <label class="radio-custom flex items-center p-4 border-2 border-gray-200 rounded-2xl hover:border-green-500 hover:bg-green-50 transition-all duration-300">
+                                <input type="radio" name="gender" value="หญิง">
+                                <span class="radio-checkmark"></span>
+                                <span class="text-lg">👩 หญิง</span>
+                            </label>
+                        </div>
+                        <div id="genderError" class="hidden text-red-500 text-sm ml-2">
+                            👥 กรุณาเลือกเพศ
+                        </div>
+                    </div>
+
+                    <!-- น้ำหนักและส่วนสูง -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- น้ำหนัก -->
+                        <div class="space-y-3">
+                            <label for="weight" class="block text-lg font-semibold text-gray-700">
+                                ⚖️ น้ำหนัก (กิโลกรัม)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="weight" 
+                                name="weight"
+                                step="0.1"
+                                class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-green-500 focus:ring-4 focus:ring-green-100 outline-none transition-all duration-300 input-focus text-lg"
+                                placeholder="เช่น 65.5"
+                            >
+                            <div id="weightError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                ⚖️ กรุณากรอกน้ำหนักให้ถูกต้อง
+                            </div>
+                        </div>
+
+                        <!-- ส่วนสูง -->
+                        <div class="space-y-3">
+                            <label for="height" class="block text-lg font-semibold text-gray-700">
+                                📏 ส่วนสูง (เซนติเมตร)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="height" 
+                                name="height"
+                                step="0.1"
+                                class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:border-green-500 focus:ring-4 focus:ring-green-100 outline-none transition-all duration-300 input-focus text-lg"
+                                placeholder="เช่น 170.5"
+                            >
+                            <div id="heightError" class="hidden text-red-500 text-sm mt-1 ml-2">
+                                📏 กรุณากรอกส่วนสูงให้ถูกต้อง
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ประวัติการป่วย -->
+                    <div class="space-y-4">
+                        <label class="block text-lg font-semibold text-gray-700">
+                            🏥 ประวัติการป่วย (เลือกได้หลายข้อ)
+                        </label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <label class="checkbox-custom flex items-center p-4 border-2 border-gray-200 rounded-2xl hover:border-green-500 hover:bg-green-50 transition-all duration-300">
+                                <input type="checkbox" name="medicalHistory" value="โรคหัวใจ">
+                                <span class="checkbox-checkmark"></span>
+                                <span class="text-base">❤️ โรคหัวใจ</span>
+                            </label>
+                            <label class="checkbox-custom flex items-center p-4 border-2 border-gray-200 rounded-2xl hover:border-green-500 hover:bg-green-50 transition-all duration-300">
+                                <input type="checkbox" name="medicalHistory" value="โรคเบาหวาน">
+                                <span class="checkbox-checkmark"></span>
+                                <span class="text-base">🍯 โรคเบาหวาน</span>
+                            </label>
+                            <label class="checkbox-custom flex items-center p-4 border-2 border-gray-200 rounded-2xl hover:border-green-500 hover:bg-green-50 transition-all duration-300">
+                                <input type="checkbox" name="medicalHistory" value="โรคความดันสูง">
+                                <span class="checkbox-checkmark"></span>
+                                <span class="text-base">🩸 โรคความดันสูง</span>
+                            </label>
+                            <label class="checkbox-custom flex items-center p-4 border-2 border-gray-200 rounded-2xl hover:border-green-500 hover:bg-green-50 transition-all duration-300">
+                                <input type="checkbox" name="medicalHistory" value="โรคไต">
+                                <span class="checkbox-checkmark"></span>
+                                <span class="text-base">🫘 โรคไต</span>
+                            </label>
+                            <label class="checkbox-custom flex items-center p-4 border-2 border-gray-200 rounded-2xl hover:border-green-500 hover:bg-green-50 transition-all duration-300">
+                                <input type="checkbox" name="medicalHistory" value="โรคมะเร็ง">
+                                <span class="checkbox-checkmark"></span>
+                                <span class="text-base">🎗️ โรคมะเร็ง</span>
+                            </label>
+                            <label class="checkbox-custom flex items-center p-4 border-2 border-gray-200 rounded-2xl hover:border-green-500 hover:bg-green-50 transition-all duration-300">
+                                <input type="checkbox" name="medicalHistory" value="ไม่มีประวัติการป่วย">
+                                <span class="checkbox-checkmark"></span>
+                                <span class="text-base">✅ ไม่มีประวัติการป่วย</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- ผลการคำนวณ BMI -->
+                    <div id="bmiResult" class="hidden bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl p-6 text-white bmi-result">
+                        <h3 class="text-xl font-bold mb-4">📊 ผลการคำนวณ BMI</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-lg">ค่า BMI ของคุณ: <span id="bmiValue" class="font-bold text-2xl"></span></p>
+                                <p class="text-sm opacity-90">สูตรการคำนวณ: น้ำหนัก(กก.) ÷ (ส่วนสูง(ม.))²</p>
+                            </div>
+                            <div>
+                                <p class="text-lg">สถานะ: <span id="bmiStatus" class="font-bold text-xl"></span></p>
+                                <div id="bmiAdvice" class="text-sm opacity-90 mt-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit" 
+                        class="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white py-4 px-8 rounded-2xl font-bold text-xl hover:from-green-700 hover:to-emerald-700 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl"
+                    >
+                        🏥 ส่งแบบสอบถาม
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto pulse-green">
+                <div class="text-center mb-6">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h3 class="text-2xl font-bold text-green-600 mb-4">ส่งแบบสอบถามสำเร็จ!</h3>
+                </div>
+                
+                <div id="surveyDetails" class="text-gray-700 space-y-4 mb-6"></div>
+                
+                <div class="flex justify-center">
+                    <button 
+                        id="closeModal" 
+                        class="bg-green-500 text-white px-8 py-3 rounded-2xl font-semibold hover:bg-green-600 transition-colors duration-300"
+                    >
+                        เข้าใจแล้ว
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elements
+        const form = document.getElementById('healthSurveyForm');
+        const ageInput = document.getElementById('age');
+        const weightInput = document.getElementById('weight');
+        const heightInput = document.getElementById('height');
+        const bmiResult = document.getElementById('bmiResult');
+        const bmiValue = document.getElementById('bmiValue');
+        const bmiStatus = document.getElementById('bmiStatus');
+        const bmiAdvice = document.getElementById('bmiAdvice');
+        const successModal = document.getElementById('successModal');
+        const closeModal = document.getElementById('closeModal');
+        const noHistoryCheckbox = document.querySelector('input[value="ไม่มีประวัติการป่วย"]');
+        const otherHistoryCheckboxes = document.querySelectorAll('input[name="medicalHistory"]:not([value="ไม่มีประวัติการป่วย"])');
+
+        // Event Listeners
+        form.addEventListener('submit', handleSubmit);
+        closeModal.addEventListener('click', closeSuccessModal);
+        weightInput.addEventListener('input', calculateBMI);
+        heightInput.addEventListener('input', calculateBMI);
+
+        // Handle medical history checkboxes
+        noHistoryCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                otherHistoryCheckboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+            }
+        });
+
+        otherHistoryCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    noHistoryCheckbox.checked = false;
+                }
+            });
+        });
+
+        // Functions
+        function calculateBMI() {
+            const weight = parseFloat(weightInput.value);
+            const height = parseFloat(heightInput.value);
+
+            if (weight && height && weight > 0 && height > 0) {
+                const heightInMeters = height / 100;
+                const bmi = weight / (heightInMeters * heightInMeters);
+                
+                bmiValue.textContent = bmi.toFixed(1);
+                
+                let status = '';
+                let advice = '';
+                
+                if (bmi < 18.5) {
+                    status = '🔵 น้ำหนักน้อย';
+                    advice = 'ควรเพิ่มน้ำหนักให้อยู่ในเกณฑ์ปกติ';
+                } else if (bmi >= 18.5 && bmi < 23) {
+                    status = '🟢 น้ำหนักปกติ';
+                    advice = 'น้ำหนักของคุณอยู่ในเกณฑ์ดี รักษาไว้ต่อไป';
+                } else if (bmi >= 23 && bmi < 25) {
+                    status = '🟡 น้ำหนักเกิน';
+                    advice = 'ควรควบคุมน้ำหนักให้อยู่ในเกณฑ์ปกติ';
+                } else if (bmi >= 25 && bmi < 30) {
+                    status = '🟠 อ้วนระดับ 1';
+                    advice = 'ควรลดน้ำหนักและออกกำลังกายสม่ำเสมอ';
+                } else {
+                    status = '🔴 อ้วนระดับ 2';
+                    advice = 'ควรปรึกษาแพทย์เพื่อวางแผนลดน้ำหนัก';
+                }
+                
+                bmiStatus.textContent = status;
+                bmiAdvice.textContent = advice;
+                bmiResult.classList.remove('hidden');
+            } else {
+                bmiResult.classList.add('hidden');
+            }
+        }
+
+        function validateForm() {
+            let isValid = true;
+            
+            // Validate age
+            const age = parseInt(ageInput.value);
+            if (!age || age < 15 || age > 60) {
+                showError('ageError');
+                isValid = false;
+            } else {
+                hideError('ageError');
+            }
+
+            // Validate gender
+            const gender = document.querySelector('input[name="gender"]:checked');
+            if (!gender) {
+                showError('genderError');
+                isValid = false;
+            } else {
+                hideError('genderError');
+            }
+
+            // Validate weight
+            const weight = parseFloat(weightInput.value);
+            if (!weight || weight <= 0 || weight > 300) {
+                showError('weightError');
+                isValid = false;
+            } else {
+                hideError('weightError');
+            }
+
+            // Validate height
+            const height = parseFloat(heightInput.value);
+            if (!height || height <= 0 || height > 250) {
+                showError('heightError');
+                isValid = false;
+            } else {
+                hideError('heightError');
+            }
+
+            return isValid;
+        }
+
+        function showError(errorId) {
+            const errorElement = document.getElementById(errorId);
+            errorElement.classList.remove('hidden');
+            errorElement.parentElement.classList.add('error-shake');
+            setTimeout(() => {
+                errorElement.parentElement.classList.remove('error-shake');
+            }, 500);
+        }
+
+        function hideError(errorId) {
+            document.getElementById(errorId).classList.add('hidden');
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            if (validateForm()) {
+                showSuccessModal();
+            }
+        }
+
+        function showSuccessModal() {
+            const age = ageInput.value;
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            const weight = weightInput.value;
+            const height = heightInput.value;
+            const medicalHistory = Array.from(document.querySelectorAll('input[name="medicalHistory"]:checked'))
+                                      .map(cb => cb.value);
+
+            // Calculate BMI
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+
+            const surveyDetails = document.getElementById('surveyDetails');
+            surveyDetails.innerHTML = `
+                <div class="bg-green-50 p-6 rounded-2xl">
+                    <h4 class="font-bold text-lg text-green-800 mb-4">📋 ข้อมูลของคุณ</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <p><strong>🎂 อายุ:</strong> ${age} ปี</p>
+                            <p><strong>👥 เพศ:</strong> ${gender}</p>
+                            <p><strong>⚖️ น้ำหนัก:</strong> ${weight} กก.</p>
+                            <p><strong>📏 ส่วนสูง:</strong> ${height} ซม.</p>
+                        </div>
+                        <div>
+                            <p><strong>📊 BMI:</strong> ${bmi.toFixed(1)}</p>
+                            <p><strong>🏥 ประวัติการป่วย:</strong></p>
+                            <ul class="ml-4 mt-1">
+                                ${medicalHistory.map(history => `<li>• ${history}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class=
